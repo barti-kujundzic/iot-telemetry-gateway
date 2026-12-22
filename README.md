@@ -46,6 +46,13 @@ flowchart TD
 6. FastAPI exposes stored telemetry and aggregate statistics through REST endpoints.
 
 
+### C Telemetry Gateway in Action
+
+The following screenshot shows the gateway running with five simulated sensors, concurrent data collection, TCP communication, and graceful shutdown.
+
+![C Telemetry Gateway running](docs/images/gateway-running.png)
+
+
 ## Features
 
 ### C Telemetry Gateway
