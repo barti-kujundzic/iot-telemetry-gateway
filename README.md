@@ -4,56 +4,47 @@ A multithreaded IoT telemetry gateway built with **C11, POSIX Threads, TCP socke
 
 The project simulates multiple IoT sensors that generate telemetry data, collects and processes readings concurrently in a C-based gateway, transmits them over TCP, and stores them in a PostgreSQL database through a Python backend.
 
+
 ## Architecture
 
-```text
-+-------------------+
-|  Sensor Simulator |
-|                   |
-|  Sensor 1         |
-|  Sensor 2         |
-|  Sensor 3         |
-|  Sensor 4         |
-|  Sensor 5         |
-+---------+---------+
-          |
-          v
-+---------------------------+
-|      C Telemetry Gateway  |
-|                           |
-|  Producer Threads         |
-|          |                |
-|          v                |
-|  Thread-Safe Circular     |
-|  Buffer                   |
-|          |                |
-|          v                |
-|  Consumer Thread          |
-|          |                |
-|          v                |
-|  TCP Client               |
-+------------+--------------+
-             |
-             | TCP / JSON
-             v
-+---------------------------+
-|     Python TCP Server     |
-+------------+--------------+
-             |
-             v
-+---------------------------+
-|       PostgreSQL          |
-|                           |
-|       sensor_readings     |
-+------------+--------------+
-             |
-             v
-+---------------------------+
-|       FastAPI Backend     |
-|                           |
-|       REST API            |
-+---------------------------+
+The system follows a producer-consumer architecture with a C-based telemetry gateway and a Python backend.
+
+```mermaid
+flowchart TD
+    A["Sensor Simulator<br/>5 Simulated Sensors"]
+
+    subgraph Gateway["C Telemetry Gateway"]
+        B["Producer Threads"]
+        C["Thread-Safe Circular Buffer<br/>Mutex + Condition Variables"]
+        D["Consumer Thread"]
+        E["TCP Client<br/>JSON Serialization"]
+
+        B --> C
+        C --> D
+        D --> E
+    end
+
+    F["Python TCP Server"]
+    G[("PostgreSQL Database")]
+    H["FastAPI REST Backend"]
+    I["API Clients"]
+
+    A --> B
+    E -->|"TCP / JSON"| F
+    F --> G
+    G --> H
+    H --> I
 ```
+
+### Data Flow
+
+1. Simulated sensors generate temperature and humidity readings.
+2. Producer threads collect readings concurrently.
+3. A thread-safe circular buffer synchronizes producers and the consumer.
+4. The consumer sends readings to the Python TCP server over TCP.
+5. The TCP server stores received readings in PostgreSQL.
+6. FastAPI exposes stored telemetry and aggregate statistics through REST endpoints.
+
 
 ## Features
 
