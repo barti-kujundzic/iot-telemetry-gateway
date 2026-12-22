@@ -66,6 +66,15 @@ The environment consists of three services:
 ![Docker Compose services](docs/images/docker-services.png)
 
 
+### FastAPI REST API
+
+The backend exposes REST endpoints for retrieving sensor readings and telemetry statistics.
+
+Interactive API documentation is available through Swagger UI.
+
+![FastAPI Swagger UI](docs/images/fastapi-swagger.png)
+![FastAPI Swagger UI](docs/images/fastapi-swagger2.png)
+
 ## Features
 
 ### C Telemetry Gateway
