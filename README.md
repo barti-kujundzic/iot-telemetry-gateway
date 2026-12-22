@@ -53,6 +53,19 @@ The following screenshot shows the gateway running with five simulated sensors, 
 ![C Telemetry Gateway running](docs/images/gateway-running.png)
 
 
+### Dockerized Infrastructure
+
+The application infrastructure runs in Docker containers using Docker Compose.
+
+The environment consists of three services:
+
+- **PostgreSQL** – persistent telemetry storage.
+- **FastAPI** – REST API for accessing sensor readings and statistics.
+- **TCP Server** – receives telemetry data from the C gateway.
+
+![Docker Compose services](docs/images/docker-services.png)
+
+
 ## Features
 
 ### C Telemetry Gateway
