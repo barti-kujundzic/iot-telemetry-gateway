@@ -1,0 +1,19 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables
+.env
+
+# Build directories
+build/
+build-tsan/
+
+# IDE
+.vscode/
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,95 @@
+
+name: IoT Telemetry Gateway CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  c-tests:
+    name: C Build and Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake build-essential
+
+      - name: Configure CMake
+        run: cmake -S . -B build
+
+      - name: Build C project
+        run: cmake --build build --parallel
+
+      - name: Run C tests
+        run: ctest --test-dir build --output-on-failure
+
+  python-tests:
+    name: Python Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: iot_user
+          POSTGRES_PASSWORD: iot_dev_password
+          POSTGRES_DB: iot_telemetry
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U iot_user -d iot_telemetry"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DB_HOST: localhost
+      DB_PORT: 5432
+      DB_NAME: iot_telemetry
+      DB_USER: iot_user
+      DB_PASSWORD: iot_dev_password
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
+      - name: Initialize database
+        run: |
+          PGPASSWORD="$DB_PASSWORD" psql \
+            -h localhost \
+            -U "$DB_USER" \
+            -d "$DB_NAME" \
+            -c "CREATE TABLE sensor_readings (
+              id BIGSERIAL PRIMARY KEY,
+              sensor_id INTEGER NOT NULL,
+              temperature REAL NOT NULL,
+              humidity REAL NOT NULL,
+              received_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );" \
+            -c "CREATE INDEX idx_sensor_readings_sensor_time
+              ON sensor_readings (sensor_id, received_at DESC);"
+
+      - name: Run Python tests
+        run: pytest -v

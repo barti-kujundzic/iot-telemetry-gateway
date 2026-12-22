@@ -1,0 +1,10 @@
+.venv/
+__pycache__/
+*.py[cod]
+.git/
+.github/
+build/
+build-tsan/
+.pytest_cache/
+.env
+.vscode/
