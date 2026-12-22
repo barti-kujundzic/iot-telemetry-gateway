@@ -74,7 +74,7 @@ Interactive API documentation is available through Swagger UI.
 
 ![FastAPI Swagger UI](docs/images/fastapi-swagger.png)
 ![FastAPI Swagger UI](docs/images/fastapi-swagger2.png)
-
+![FastAPI Swagger UI](docs/images/fastapi-swagger3.png)
 ## Features
 
 ### C Telemetry Gateway
